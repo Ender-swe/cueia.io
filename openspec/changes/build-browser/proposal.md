@@ -1,38 +1,36 @@
-# Cueia persistent browser sessions
+# Cueia browser tasks with BrowserOS
 
 ## Why
 
-An owner can read a page from chat, take over its browser, download a PDF, and return to the same profile later. A historical card must still explain what the agent saw even after the owner navigates elsewhere.
+An owner who asks Cueia to apply for a job needs to see the application, sign in privately and hand the same page back to the agent. A later task should reuse that person's signed-in profile while leaving earlier results intact.
 
 ## What Changes
 
-### Session and worker contract
+- Run BrowserOS Neo on a dedicated pool, initially one browser server. Keep one persistent profile per owner in each deployment. Give each task run a separate session and queue competing work for the same profile. Stop idle containers independently of the owner's computer.
+- Let Cueia choose browser tools from chat and drive the active page through a private MCP connection. Retain public destination checks, bounded reads, screenshots and immutable observations for chat, tasks and watches.
+- Open a live noVNC view beside the originating conversation on the homepage. Support resize, expand, dismiss and **View browser**. Closing the viewer leaves delegated work running.
+- Give the owner exclusive control on request or when the agent needs help. Suspend agent input and observations until **Return to agent**. Recover the wait after disconnects and inspect the current page before continuing.
+- Transfer an authorized resume from Files by immutable version. Import validated PDF downloads once, report incomplete transfers, and keep profiles and temporary files private. Leave final submission on unfamiliar sites to the owner and verify the outcome before claiming success.
 
-Extend the Bun Playwright workspace in `apps/browser-worker` and package its matched Playwright and Chromium versions as a target of the root Dockerfile. Keep its endpoint private and authenticate control requests with a server-held bearer token. Its health endpoint reports process liveness. The Go API derives the workspace from the Cueia bearer and reserves a browser session UUID in that workspace before contacting the worker. It exposes active, closed, error, disabled, or unreachable state as appropriate. Save title, last URL, update time, downloads, and profile data. Close releases the browser process. Reopen uses the same profile and the owner's currently requested address. [Bootstrap repository layout](../archive/2026-11-22-bootstrap/design.md#repository-layout)
+### Acceptance with BrowserOS Neo
 
-Provide operations to open, navigate, read, capture a screenshot, apply input, list/download PDFs, and close. A read returns the final URL, title, visible text up to 100,000 characters, and a truncation flag. Pair navigation with its read so simultaneous requests cannot attribute another page’s text to the caller. Store the observation with its original session, URL, title, and excerpt before returning a chat or task card.
-
-### Destination checks, console, and files
-
-- Allow public HTTP(S) pages on ports 80 and 443. Validate navigation, redirects, subrequests, and downloads. Reject non-public destinations, including mixed public/private DNS answers, and bind connections to an approved resolved address. A blocked request returns a visible failure.
-- Bound the worker to three active sessions, 20 saved profiles, a 30-minute idle close, a 20-second navigation deadline, and 64 KiB request bodies. Keep profile data private and persistent across worker restarts.
-- Issue an expiring owner-authorized console link. Support refresh without navigation, explicit reopen at an edited address, clicks scaled to screenshot pixels, supported keys, text entry, and scroll. Show disconnection, retain unsent text after failure, and suspend preview polling while hidden.
-- Accept up to 20 PDFs per session and 10 MiB per PDF. Check file signature and actual byte count before publication, validate the PDF before document import, and preserve bytes. Keep profiles and pending downloads in private worker storage. Publish an accepted download on the owner's VM and record its committed `fileId` against the workspace, browser session, and download ID. Concurrent imports and retries return that ID. Files and the download card open the same immutable version, even if a later download reuses its filename. Return accepted files alongside rejected, oversized, or interrupted download outcomes. Recover incomplete transfers without exposing partial PDFs. [Bootstrap document publication](../archive/2026-11-22-bootstrap/design.md#publish-bytes-before-committing-their-database-references)
-
-### Acceptance with real Chromium
-
-1. Use a Cueia-authored pair of pages and PDF served by a test transport for an approved public destination. Keep production destination checks enabled. Open page A, set a profile preference, read it, then follow a link through the console to page B and download the PDF. The saved A card still names A and contains its excerpt.
-2. Concurrently import the download twice. Verify both responses and its Files entry identify one `fileId`. Import a second PDF with the same filename and different bytes. Reopen both download cards and compare each preview with its original download. Interrupt another transfer, restart the worker with its profile volume, reopen the session, and verify the saved preference and interruption record.
-3. Navigate to a fixture redirect ending at a private address and expect rejection. Present an expired console link, renew through the API, and verify the current page is unchanged. Disable the worker and confirm a read fails visibly without creating page evidence.
+1. Ask Cueia to apply on a fictional careers site. Watch the agent fill the form, sign in through **Take control**, close the client and reconnect. Correct an answer, return control and verify the agent continues from the edited page with the chosen resume. Submit manually and reopen the saved confirmation in chat.
+2. Queue a second browser task during takeover. Verify it cannot see or drive the first session. Run an unrelated task, then finish the first application. Restart the browser server with its storage and verify the next task sees the saved preference and a fresh tab. A second owner has an independent profile.
+3. Read page A, navigate to B and download a PDF. Check the saved A card, concurrent imports, a later same-name download with different bytes and recovery of an interrupted transfer. Compare the Files previews to the originals.
+4. Block a private redirect, renew expired viewer access without navigating, revoke one viewing session and disable the pool. Verify visible failures, no unauthorized access and no invented page evidence.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `browser-sessions` covers public-page reads, persistent profiles, console takeover, and download import.
+- `browser-sessions` covers profile ownership, scheduling, private BrowserOS operations, observations and recovery.
+- `browser-control` covers contextual viewing, exclusive input, assistance and return to the agent.
+- `browser-transfers` covers authorized uploads, download validation and durable publication.
 
 ### Modified Capabilities
 
 ## Impact
 
-Workspace access owns authorization. The browser worker owns profiles and downloads. The workspace file service stores imported bytes on the owner's persistent disk. Chat, watches, and the Computer screen consume observations and session controls.
+Implements [issue #3](https://github.com/Ender-swe/cueia.io/issues/3). Extends the Go API and task worker, PostgreSQL, OpenAPI and generated types, the Bun service in `apps/browser-worker`, the dashboard and deployment packaging. Playwright remains the dashboard test driver. BrowserOS supplies the production browser.
+
+Depends on [workspace files](../archive/2026-11-22-bootstrap/design.md#publish-bytes-before-committing-their-database-references), [durable task recovery](../model-task-recovery/proposal.md), the [agent runtime](../build-agent-runtime/proposal.md), [clients](../build-clients/proposal.md) and the [review ledger](../build-connectors/proposal.md#review-ledger-and-receipts) for reviewed writes. The [computer](../build-computer/proposal.md) and browser share the file service and run independently.

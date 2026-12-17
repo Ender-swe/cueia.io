@@ -18,12 +18,17 @@ Persist a receipt containing owner, provider, computer ID, command, start/end ti
 
 For E2B, require server-side credentials and a stable deployment ID. Enable hosted desktop only when the configured provider can expose the owner's bound workspace machine and persistent filesystem. Verify the machine, workspace, and deployment before issuing desktop access. Display that the desktop has network access. Preserve workspace files across pause/resume. Start the display before issuing access and embed its live stream in the web client. Allow pointer, keyboard, scroll, and screenshot actions only against a running desktop. Use screenshot pixel coordinates and return a fresh image after each action. Stop closes stream access and ends running programs.
 
+### Browser file transfers
+
+The [BrowserOS pool](../build-browser/proposal.md) runs independently of the computer provider. Browser launch, takeover and shutdown leave the owner's VM lifecycle alone. The workspace file service supplies the authorized immutable PDF version by `fileId` and publishes validated downloads on the owner's disk. Never mount the workspace in a browser or expose its filesystem credentials. Surface storage unavailability separately from browser availability. The browser change owns staging, transfer records and cleanup.
+
 ### Acceptance
 
 1. Run a disposable per-owner Docker fixture. Create a folder and text file, run a command that reads it, and inspect the receipt. Refresh Files in a second session and read the same text without registering a document. Stop and restart the computer and reopen the file. Attempt to read outside the workspace and expect denial.
 2. Run a command past the deadline and another beyond the output cap. Check timeout and truncation independently. Interrupt a running command, restart the service, and verify the original receipt shows interruption. Open file A then B and delay A’s response until after editing B. B must retain its text.
 3. With a hosted transport double, exercise paused, running, and stopped states and rejection of a sandbox belonging to another deployment. For a credentialed run, create a file in the owner's desktop and read it through the workspace API. Open a fixture document and compare screenshots before and after. Verify the stream opens in the web client and stopping the desktop closes access. Record the actual provider and browser exercised.
 4. Import a fixture PDF from the terminal's workspace into Documents. Edit the PDF at the same path and import it again. After restarting the computer with its disk retained, export each `fileId` to a separate ordinary file. Compare each export's byte count and digest to the corresponding source version.
+5. With the optional desktop off, open the browser and verify no desktop starts. Authorize a resume, replace the ordinary file and verify the browser receives only the authorized version. Download a PDF and compare the Files preview and browser card by ID and digest. Deny a second owner's file and retry a failed publication after workspace storage recovers.
 
 ## Capabilities
 

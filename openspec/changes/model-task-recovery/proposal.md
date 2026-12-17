@@ -45,3 +45,9 @@ Store reusable file, review, and result IDs under a stable operation identity. R
 ## Impact
 
 The API, worker, Tasks panel, and Activity view consume the same persisted task state. Bootstrap owns PDF registration and immutable reads. Document processing decides when a retry can reuse a filled copy. Connectors own external action receipts, and watches own observation delivery. Each workflow supplies its own recovery fixtures.
+
+### Later browser handler
+
+[Build browser](../build-browser/proposal.md) adds the browser handler after the reminder and PDF handlers. It checkpoints the browser session, step, observation, file and action references against the current task run. Waiting for the profile or for the owner releases the scheduler slot without spending a retry. Takeover and requests for help use the existing versioned input wait. Disconnects and worker restarts preserve that wait. Only an explicit **Return to agent** for the current request queues a continuation. Recheck the page and reconcile uncertain effects before continuing. Pause, Stop, expiry and a new run invalidate obsolete controls.
+
+Verify this integration in the browser change by restarting during takeover, returning control twice with the same request key and delivering an old worker's tool result. Expect one continuation, no stale progress and no repeated upload or submission. Keep the initial task types and retry limits in this change unchanged.
