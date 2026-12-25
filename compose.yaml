@@ -11,6 +11,12 @@ x-service: &service
   networks: [default, workspace]
 
 services:
+  neo:
+    profiles: [browser]
+    image: ghcr.io/browseros-ai/neo@sha256:9f6302905f4db0d7d58a13e00b74cfc5c4448c5a7517a36700581a48e102d72e
+    hostname: neo
+    shm_size: 1g
+    network_mode: none
   postgres:
     image: postgres:17-alpine
     environment:

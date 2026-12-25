@@ -62,6 +62,23 @@ Compose waits for healthy PostgreSQL and a successful migration before starting 
 
 The production workspace provider target is Azure. The internal provider fixture stores each test workspace in its own temporary disk directory. Its allocation and replacement test covers a lost allocation response, a fresh provider instance recovering the binding, rejection of foreign machine and disk references, and replacement retaining the original bytes. Run it from `apps/server/` with `go test -v ./internal/workspace/test -run '^TestAllocationAndReplacement$'`.
 
+### Browser host startup check
+
+Copy only `compose.yaml` to an empty directory on the dedicated browser host. Leave the workspace computer off. Targeting `neo` starts BrowserOS alone. Normal application startup skips it.
+
+Compose checks the database variable while reading the file. Use a placeholder for this check only. Neo receives no database credentials.
+
+```sh
+(
+  export POSTGRES_PASSWORD=unused COMPOSE_PROJECT_NAME=cueia-browser
+  docker compose up --wait --wait-timeout 120 neo
+  docker compose ps
+  docker compose down neo
+)
+```
+
+Expect a single healthy `neo` container with networking disabled and no workspace mounts.
+
 ### Azure workspace provider
 
 Use a separate resource group, deployment identity and private subnet per mode. The server uses Azure DefaultAzureCredential with permission to deploy a VM, NIC and disk in that group and join the selected subnet. The guest VM has no Azure management identity. Assign its subnet rules to allow private SSH connections from the API and worker. Configure the server with `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AZURE_LOCATION`, `AZURE_SUBNET_ID`, `AZURE_IMAGE_ID`, `AZURE_VM_SIZE`, `AZURE_VM_ADMIN_PUBLIC_KEY` and `CUEIA_DEPLOYMENT_ID`.
