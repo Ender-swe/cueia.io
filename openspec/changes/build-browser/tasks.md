@@ -4,11 +4,13 @@
 
 ## 1. Prove the private BrowserOS deployment
 
-- [ ] 1.1 Create a fictional Cueia careers site with sign-in, editable fields, a resume input and confirmation. Include two linked pages, distinct same-name PDFs and malformed responses. Record fixture and expected-result provenance, including independent digests.
-- [ ] 1.2 Pin Neo by image digest and exercise it on one isolated host. Verify MCP discovery, navigation, reading, screenshots, field input, uploads and downloads. Observe the same page through noVNC and confirm a saved preference survives container replacement.
-- [ ] 1.3 Package the Bun worker from `apps/browser-worker` as a root Dockerfile target. Add private authenticated transport, restricted launch and stop, liveness and joint MCP/viewer readiness. Test disabled, unreachable and partially ready states without disrupting Playwright journeys.
-- [ ] 1.4 Verify sandboxing or a separate VM boundary, resource limits, encrypted profile storage and ephemeral tool output. Test that browsers cannot reach management endpoints, another instance, host files or workspace credentials. Record measured resource budgets before sharing a host.
-- [ ] 1.5 Enforce the public destination policy at the worker and outbound proxy. Test redirects, mixed DNS, private subresources, owner navigation, popups, downloads, the 20-second deadline and 64 KiB control limit with production checks enabled.
+- [ ] 1.1 Add a dedicated Docker Compose service for BrowserOS Neo on one isolated browser host. Pin the image by digest and verify the container starts independently of the workspace computer.
+- [ ] 1.2 Mount a persistent profile volume at `/data/profile` and configure a private network. Verify that MCP (9010) and noVNC (6080) are inaccessible from outside the instance.
+- [ ] 1.3 From inside the isolated instance, discover MCP tools, navigate to a controlled page, read it and capture a screenshot. Confirm noVNC shows the same page. Replace the container with the volume attached and verify a saved browser preference survives.
+- [ ] 1.4 Package the Bun worker from `apps/browser-worker` as a root Dockerfile target. Add private authenticated transport, restricted launch and stop, liveness and joint MCP/viewer readiness. Test disabled, unreachable and partially ready states without disrupting Playwright journeys.
+- [ ] 1.5 Verify sandboxing or a separate VM boundary, resource limits, encrypted profile storage and ephemeral tool output. Test that browsers cannot reach management endpoints, another instance, host files or workspace credentials. Record measured resource budgets before sharing a host. Enforce the public destination policy at the worker and outbound proxy. Test redirects, mixed DNS, private subresources, owner navigation, popups, downloads, the 20-second deadline and 64 KiB control limit with production checks enabled.
+- [ ] 1.6 Create a fictional Cueia careers site with sign-in, editable fields, a resume input and confirmation. Include two linked pages, distinct same-name PDFs and malformed responses. Record fixture and expected-result provenance, including independent digests.
+- [ ] 1.7 Run an end-to-end test through the Bun worker against the pinned Neo container and fictional site with production destination checks enabled. Fill a field, upload the resume, download both same-name PDFs and compare their digests with the expected values. Verify malformed responses are rejected.
 
 ## 2. Persist sessions and schedule the pool
 
