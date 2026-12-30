@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>North Pier timetable</title>
+  </head>
+  <body>
+    <h1>North Pier timetable</h1>
+    <p id="preference"></p>
+    <script>
+      if (location.search === "?save") localStorage.clock = "24-hour";
+      document.getElementById("preference").textContent =
+        "Clock preference: " + (localStorage.clock || "12-hour");
+    </script>
+  </body>
+</html>

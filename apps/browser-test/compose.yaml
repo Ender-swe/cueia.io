@@ -1,0 +1,65 @@
+name: cueia-browser-test
+services:
+  neo:
+    extends:
+      file: ../../compose.yaml
+      service: neo
+    profiles: !reset []
+  viewer:
+    extends:
+      file: ../../compose.yaml
+      service: neo
+    profiles: !reset []
+    volumes: !reset []
+    networks: !reset []
+    hostname: !reset null
+    network_mode: service:neo
+    user: neo
+    environment:
+      HOME: /tmp
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_CACHE_HOME: /tmp/cache
+    entrypoint: ["/usr/lib/browserclaw/chromedriver", "--port=9515"]
+    healthcheck:
+      disable: true
+    depends_on:
+      neo:
+        condition: service_healthy
+  probe:
+    build:
+      context: ../..
+      dockerfile: apps/browser-test/Dockerfile
+      target: probe
+    network_mode: service:neo
+    depends_on:
+      neo:
+        condition: service_healthy
+      viewer:
+        condition: service_started
+    volumes:
+      - results:/results
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 2s
+      retries: 30
+    environment:
+      CHECK_PHASE: ${CHECK_PHASE:-save}
+  ui:
+    build:
+      context: ../..
+      dockerfile: apps/browser-test/Dockerfile
+      target: ui
+    depends_on: [probe]
+    ports:
+      - "127.0.0.1:5174:5174"
+    volumes:
+      - results:/workspace/apps/browser-test/check:ro
+networks:
+  browser:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.enable_icc: "false"
+volumes:
+  browser-profile:
+  results:

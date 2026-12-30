@@ -83,6 +83,23 @@ Neo joins only the internal `browser` bridge. The bridge has no host gateway and
 
 On Docker Desktop (Linux Engine 29.6.2), the pinned Neo image in `compose.yaml` created `/data/profile/Default` on the writable volume. TCP connections to MCP (9010) and noVNC (6080) succeeded on loopback inside Neo. Two-second connection attempts to the container IP timed out on both ports from the host network, Docker's default bridge and a second container on the browser bridge.
 
+### Browser profile and viewer check
+
+Run the following from the repository root with Bun and Docker Compose available.
+
+```sh
+cd apps/browser-test
+bun run start
+```
+
+Open [Browser test](http://127.0.0.1:5174/). **Live browser** refreshes once a second. Switch to **MCP screenshot** to inspect the captured page. The React app compares the timetable text in both images.
+
+Run `bun run replace` in the same directory. Compose replaces Neo, ChromeDriver and the probe while retaining the test profile. The probe visits the timetable without saving a preference and checks for 24-hour time. Run `bun run stop` to remove the test project and its volumes before starting a fresh test.
+
+The [test Compose project](apps/browser-test/compose.yaml) uses the pinned Neo service from the root file. The placeholder database variable satisfies Compose interpolation. The test starts no database or workspace services. Neo, ChromeDriver and the probe share a private network namespace. Only Neo mounts the profile. Vite reads the probe's results volume on a separate network. The local page has no login. Use only the fictional fixture on a trusted development host.
+
+The pinned image in `compose.yaml` reported BrowserOS Neo 0.0.93 and 24 MCP tools. MCP navigated to the North Pier timetable and read the clock preference. The text region of its 1600 × 913 screenshot matched the same region in the 1600 × 1000 noVNC frame. After container replacement, the read-only visit showed the saved 24-hour setting on the original volume.
+
 ### Azure workspace provider
 
 Use a separate resource group, deployment identity and private subnet per mode. The server uses Azure DefaultAzureCredential with permission to deploy a VM, NIC and disk in that group and join the selected subnet. The guest VM has no Azure management identity. Assign its subnet rules to allow private SSH connections from the API and worker. Configure the server with `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AZURE_LOCATION`, `AZURE_SUBNET_ID`, `AZURE_IMAGE_ID`, `AZURE_VM_SIZE`, `AZURE_VM_ADMIN_PUBLIC_KEY` and `CUEIA_DEPLOYMENT_ID`.

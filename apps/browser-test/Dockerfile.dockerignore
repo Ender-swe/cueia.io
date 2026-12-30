@@ -1,0 +1,15 @@
+**
+!package.json
+!bun.lock
+!tsconfig.base.json
+!apps/dashboard/package.json
+!apps/browser-worker/package.json
+!apps/browser-test/*.ts
+!apps/browser-test/*.tsx
+!apps/browser-test/*.html
+!apps/browser-test/style.css
+!apps/browser-test/*.json
+!packages/*/package.json
+!packages/ui/tailwind.css
+!packages/ui/button/
+!packages/ui/util/
