@@ -70,14 +70,18 @@ Compose checks the database variable while reading the file. Use a placeholder f
 
 ```sh
 (
-  export POSTGRES_PASSWORD=unused COMPOSE_PROJECT_NAME=cueia-browser
+  export POSTGRES_PASSWORD=unused COMPOSE_PROJECT_NAME=cueia-browser-sample
   docker compose up --wait --wait-timeout 120 neo
   docker compose ps
   docker compose down neo
 )
 ```
 
-Expect a single healthy `neo` container with networking disabled and no workspace mounts.
+Expect one healthy `neo` container with no published ports or workspace mounts. Compose retains the `browser-profile` volume at `/data/profile` after `down`. Give each deployment and owner a distinct Compose project name and reuse it when reopening that profile. Avoid `down --volumes` when retaining profiles.
+
+Neo joins only the internal `browser` bridge. The bridge has no host gateway and blocks traffic between containers. The startup check runs offline.
+
+On Docker Desktop (Linux Engine 29.6.2), the pinned Neo image in `compose.yaml` created `/data/profile/Default` on the writable volume. TCP connections to MCP (9010) and noVNC (6080) succeeded on loopback inside Neo. Two-second connection attempts to the container IP timed out on both ports from the host network, Docker's default bridge and a second container on the browser bridge.
 
 ### Azure workspace provider
 
