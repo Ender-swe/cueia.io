@@ -99,12 +99,12 @@ Render the remote display through a noVNC client inside Cueia. Opening a new sit
 
 The server owns the control state. A read-only flag in the dashboard alone would still allow input from a modified client. Use a protocol-aware gateway that terminates the viewer connection and permits only display negotiation and frame requests for spectators. Disable clipboard and file channels. Permit scaled pointer, keyboard, text and scroll input only from the current controlling connection. Block extra viewers during private interaction. Fail closed if the gateway cannot enforce these distinctions.
 
-| State | What the owner sees | Allowed operations |
-| --- | --- | --- |
-| Agent | Agent working · Take control | Agent tools under the current lease or live turn. Viewer observes only. |
-| Changing control | Pausing agent or returning control | Neither side starts new input. Drain outstanding operations. |
-| Waiting for owner | Help request · Take control | Agent is suspended. The owner can claim the session. |
-| Owner | You have control · Return to agent | One authorized viewer can interact. No agent reads, screenshots, model observations or input. |
+| State             | What the owner sees                | Allowed operations                                                                            |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| Agent             | Agent working · Take control       | Agent tools under the current lease or live turn. Viewer observes only.                       |
+| Changing control  | Pausing agent or returning control | Neither side starts new input. Drain outstanding operations.                                  |
+| Waiting for owner | Help request · Take control        | Agent is suspended. The owner can claim the session.                                          |
+| Owner             | You have control · Return to agent | One authorized viewer can interact. No agent reads, screenshots, model observations or input. |
 
 1. **Take control** and agent requests for help both close admission to new agent calls. Check the expected run, version and browser control revision. Lock the task and run in scheduler order, then the browser session. Save the latest committed checkpoint, pending handoff request and suspension together. End the attempt and release its slot. Advance the control revision to reject late commands, frames and results. For a direct read, atomically create the waiting task and attach the existing session to its first run if the turn is still live. Preserve the originating turn for retries. If cancellation won, reject takeover without creating work.
 2. Ask the host to cancel or finish admitted operations and acknowledge the new revision. Discard queued input. Record any unresolved effect as uncertain. Keep both sides blocked until the host confirms quiescence. Recover an interrupted transition by reconciling the saved state with the host. A second takeover cannot displace a connected controller.
@@ -129,15 +129,15 @@ Use [bootstrap publication](../archive/2026-11-22-bootstrap/design.md#publish-by
 
 Use `apps/server/internal/browser/` following the session feature layout. Register relative routes in `cmd/api/routes/browser.go` on the shared authenticated mux. Document both mounts in OpenAPI and regenerate `packages/api-types`. Use canonical `/v1/api` and compatible `/api` with the same origin, authentication and mutation replay rules.
 
-| Relative route | Purpose |
-| --- | --- |
-| `GET /browser/sessions/{id}` | Read the owned session, site, controller, revision, task binding and availability. |
-| `POST /browser/sessions/{id}/viewer` | Issue a short-lived, single-use grant for the current mode and instance. |
-| `GET /browser/sessions/{id}/stream` | Upgrade to WebSocket, check origin and consume the grant before forwarding any frames. |
-| `POST /browser/sessions/{id}/take-control`, `/return-control` | Change control using current task and browser preconditions. |
-| `POST /browser/sessions/{id}/close`, `/reopen` | Explicitly release the instance or request a validated address on the retained profile. |
-| `GET /browser/sessions/{id}/downloads`, `POST /browser/sessions/{id}/downloads/{downloadId}/import` | List transfer outcomes or recover the committed file version. |
-| `GET /browser/observations/{id}` | Fetch the saved observation independently of any active instance. |
+| Relative route                                                                                      | Purpose                                                                                 |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /browser/sessions/{id}`                                                                        | Read the owned session, site, controller, revision, task binding and availability.      |
+| `POST /browser/sessions/{id}/viewer`                                                                | Issue a short-lived, single-use grant for the current mode and instance.                |
+| `GET /browser/sessions/{id}/stream`                                                                 | Upgrade to WebSocket, check origin and consume the grant before forwarding any frames.  |
+| `POST /browser/sessions/{id}/take-control`, `/return-control`                                       | Change control using current task and browser preconditions.                            |
+| `POST /browser/sessions/{id}/close`, `/reopen`                                                      | Explicitly release the instance or request a validated address on the retained profile. |
+| `GET /browser/sessions/{id}/downloads`, `POST /browser/sessions/{id}/downloads/{downloadId}/import` | List transfer outcomes or recover the committed file version.                           |
+| `GET /browser/observations/{id}`                                                                    | Fetch the saved observation independently of any active instance.                       |
 
 Issue grants over authenticated HTTPS. Pass an opaque grant in the first bounded WebSocket message via the Cueia transport, never a Cueia bearer in a URL. Bind it to the issuing login, authorized origin, workspace, session, generation, mode and control revision. Consume it once, check ongoing authority and close invalid streams on revocation or expiry. Use fresh grants on reconnect. Keep grants out of durable replay responses. The dashboard receives no worker URLs, MCP credentials or host paths.
 

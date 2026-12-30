@@ -8,7 +8,10 @@ import { ConversationFeed } from "./components/conversation-feed";
 import { PreferencesDialog } from "./components/preferences-dialog";
 import { SampleFiles } from "../../sample/files";
 import { Files } from "../files";
-import { compactWorkspace, ResizableSidebar } from "../../components/resizable-sidebar";
+import {
+  compactWorkspace,
+  ResizableSidebar,
+} from "../../components/resizable-sidebar";
 import { TaskDetails } from "../../components/task-details";
 import type { Schema } from "../../api";
 
