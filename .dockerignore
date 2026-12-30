@@ -7,3 +7,8 @@
 !apps/dashboard/package.json
 !apps/browser-worker/package.json
 !packages/*/package.json
+!apps/browser-worker/src/
+!apps/browser-worker/src/**
+!apps/browser-worker/identity.ts
+!apps/browser-worker/check-worker.ts
+!apps/browser-test/package.json

@@ -1,0 +1,51 @@
+name: cueia-browser-check
+
+x-restricted: &restricted
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  network_mode: none
+  init: true
+
+services:
+  launcher:
+    <<: *restricted
+    build:
+      context: ../..
+      target: browser-launcher
+    user: "0:1000" # Share the control socket with the worker group only.
+    environment:
+      NEO_CONTAINER: ${COMPOSE_PROJECT_NAME}-neo
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - launcher:/run/launcher
+  probe:
+    <<: *restricted
+    build:
+      context: ../..
+      target: browser-worker
+    command: ["bun", "src/probe.ts"]
+    volumes:
+      - probe:/run/probe
+  neo:
+    extends:
+      file: ../../compose.yaml
+      service: neo
+    profiles: !reset []
+    networks: !reset []
+    hostname: !reset null
+    container_name: ${COMPOSE_PROJECT_NAME}-neo
+    network_mode: service:probe
+  check:
+    <<: *restricted
+    build:
+      context: ../..
+      target: browser-check
+    depends_on: [launcher, probe]
+    volumes:
+      - launcher:/run/launcher:ro
+      - probe:/run/probe:ro
+volumes:
+  launcher:
+  probe:
+  browser-profile:

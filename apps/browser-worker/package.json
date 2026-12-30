@@ -11,6 +11,7 @@
   "devDependencies": {
     "@clerk/testing": "^2.3.4",
     "@playwright/test": "^1.65.1",
-    "@types/node": "22"
+    "@types/node": "22",
+    "selfsigned": "^5.5.0"
   }
 }

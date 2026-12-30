@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "browser:check": "cd apps/browser-worker && export POSTGRES_PASSWORD=unused COMPOSE_PROJECT_NAME=cueia-browser-check && docker compose build --quiet && docker compose up -d probe launcher && docker compose create neo && docker compose run --rm check; result=$?; docker compose down && exit $result",
     "start": "docker compose up -d --build --force-recreate && address=$(docker compose port dashboard 5173) && echo \"Open Cueia in your browser: http://$address/workspace\"",
     "stop": "docker compose down",
     "pretty": "prettier --ignore-path .prettierignore --write . && find apps/server -type d -name vendor -prune -o -type f -name '*.go' -exec gofmt -w {} +",

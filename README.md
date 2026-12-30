@@ -83,6 +83,18 @@ Neo joins only the internal `browser` bridge. The bridge has no host gateway and
 
 On Docker Desktop (Linux Engine 29.6.2), the pinned Neo image in `compose.yaml` created `/data/profile/Default` on the writable volume. TCP connections to MCP (9010) and noVNC (6080) succeeded on loopback inside Neo. Two-second connection attempts to the container IP timed out on both ports from the host network, Docker's default bridge and a second container on the browser bridge.
 
+### Private browser worker check
+
+With Docker Compose running, run this from the repository root.
+
+```sh
+bun run browser:check
+```
+
+The check creates temporary HTTPS credentials, launches the pinned Neo container, waits for MCP tool discovery and a noVNC display greeting, then stops Neo and checks worker liveness again. Look for `ready ready`, `stop stopped` and `live live`. Compose removes the check containers and keeps the dedicated profile volume. No dashboard, database or manual certificate setup is needed.
+
+Only the launcher mounts `/var/run/docker.sock`. It has no network and accepts only start and stop for the check project's Neo container over a private Unix socket. Docker access gives the launcher control of the host, so run this on a trusted development machine. A separate probe shares Neo's network namespace. Neither Neo nor the probe receives worker credentials or the control socket.
+
 ### Browser profile and viewer check
 
 Run the following from the repository root with Bun and Docker Compose available.
